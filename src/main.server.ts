@@ -1,8 +1,9 @@
-import { BootstrapContext, bootstrapApplication } from '@angular/platform-browser';
-import { App } from './app/app';
-import { config } from './app/app.config.server';
+import type { ApplicationRef } from "@angular/core";
+import { BootstrapContext, bootstrapApplication } from "@angular/platform-browser";
 
-const bootstrap = (context: BootstrapContext) =>
-    bootstrapApplication(App, config, context);
+import { RootAppComponent } from "./app/app";
+import { config } from "./app/app.config.server";
+
+const bootstrap = async (context: BootstrapContext): Promise<ApplicationRef> => bootstrapApplication(RootAppComponent, config, context);
 
 export default bootstrap;
