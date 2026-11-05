@@ -23,5 +23,5 @@ import (
 
 // AddRoutes adds all API route handlers to the given router.
 func AddRoutes(r *chi.Mux) {
-	r.Get("/surgeons", surgeons.GetSurgeons)
+	r.Get("/api/surgeons", surgeons.GetSurgeons)
 }
