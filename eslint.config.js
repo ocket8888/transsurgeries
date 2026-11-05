@@ -33,7 +33,7 @@ export default defineConfig([
 				"error",
 				{
 					type: "element",
-					prefix: "app",
+					prefix: "transsurgeries",
 					style: "kebab-case",
 				},
 			],
@@ -43,7 +43,7 @@ export default defineConfig([
 				"error",
 				{
 					type: "attribute",
-					prefix: "app",
+					prefix: "transsurgeries",
 					style: "camelCase",
 				},
 			],
