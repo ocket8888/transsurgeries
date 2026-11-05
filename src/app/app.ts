@@ -14,10 +14,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-import { Component, signal } from "@angular/core";
+import { Component, inject, type OnInit, signal } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
+
+import type { Surgeon } from "@model";
+import { APIService } from "@services";
+
 import { SurgeonCardComponent } from "./surgeon-card/surgeon-card";
-import type { Surgeon } from "./model";
 
 @Component({
 	imports: [RouterOutlet, SurgeonCardComponent],
@@ -25,22 +28,20 @@ import type { Surgeon } from "./model";
 	styleUrl: "./app.scss",
 	templateUrl: "./app.html",
 })
-export class RootAppComponent {
+export class RootAppComponent implements OnInit {
 	protected readonly title = signal("transsurgeries");
-	public readonly surgeons: Array<Surgeon> = [
-		{
-			email: null,
-			location: null,
-			name: "Dr. Test Questington",
-			phone: null,
-			photo: null,
-		},
-		{
-			email: null,
-			location: null,
-			name: "Dr. Foo Barman",
-			phone: null,
-			photo: null,
-		},
-	];
+	public surgeons = signal(new Array<Surgeon>());
+
+	private readonly api = inject(APIService);
+
+	public ngOnInit(): void {
+		this.api
+			.getSurgeons()
+			.then(ss => {
+				this.surgeons.set(ss);
+			})
+			.catch(e => {
+				console.error("failed fetching surgeons:", e);
+			});
+	}
 }

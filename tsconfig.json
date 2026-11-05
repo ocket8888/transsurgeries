@@ -22,7 +22,7 @@
 				"./src/environments"
 			],
 			"@services": [
-				"./src/services"
+				"./src/app/services"
 			]
 		},
 	},
