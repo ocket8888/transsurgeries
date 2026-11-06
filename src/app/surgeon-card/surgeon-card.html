@@ -17,4 +17,13 @@
 
 <details>
 	<summary>{{ surgeon.name }}</summary>
+	@if (surgeon.location) {
+		<address>{{ surgeon.location }}</address>
+	}
+	@if (surgeon.email) {
+		<a [href]="email">{{ surgeon.email }}</a>
+	}
+	@if (surgeon.phone) {
+		<a [href]="phone">{{ surgeon.phone }}</a>
+	}
 </details>

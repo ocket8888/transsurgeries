@@ -27,4 +27,12 @@ import type { Surgeon } from "../model";
 export class SurgeonCardComponent {
 	@Input({ required: true })
 	public surgeon!: Surgeon;
+
+	public get email(): string {
+		return `mailto:${this.surgeon.email}`;
+	}
+
+	public get phone(): string {
+		return `tel:${this.surgeon.phone}`;
+	}
 }

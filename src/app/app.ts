@@ -29,7 +29,6 @@ import { SurgeonCardComponent } from "./surgeon-card/surgeon-card";
 	templateUrl: "./app.html",
 })
 export class RootAppComponent implements OnInit {
-	protected readonly title = signal("transsurgeries");
 	public surgeons = signal(new Array<Surgeon>());
 
 	private readonly api = inject(APIService);
