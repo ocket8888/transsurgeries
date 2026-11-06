@@ -24,6 +24,8 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strconv"
+	"strings"
 )
 
 type Surgeon struct {
@@ -32,10 +34,38 @@ type Surgeon struct {
 	Location *string `json:"location"`
 	Phone    *string `json:"phone"`
 	Email    *string `json:"email"`
+	Photo    *string `json:"photo"`
+}
+
+func (s *Surgeon) Sanitize() {
+	s.Name = strings.TrimSpace(s.Name)
+	if s.Email != nil {
+		*s.Email = strings.TrimSpace(*s.Email)
+		if (*s.Email) == "" {
+			s.Email = nil
+		}
+	}
+	if s.Location != nil {
+		*s.Location = strings.TrimSpace(*s.Location)
+		if (*s.Location) == "" {
+			s.Location = nil
+		}
+	}
+	if s.Phone != nil {
+		*s.Phone = strings.TrimSpace(*s.Phone)
+		if (*s.Phone) == "" {
+			s.Phone = nil
+		}
+	}
 }
 
 func GetSurgeons(w http.ResponseWriter, r *http.Request) {
-	tx := r.Context().Value("tx").(*sql.Tx)
+	tx, ok := r.Context().Value("tx").(*sql.Tx)
+	if !ok {
+		fmt.Fprintln(os.Stderr, "corrupt or missing database transaction")
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
 
 	rows, err := tx.Query("SELECT name, location, phone, email, id FROM surgeon")
 	if err != nil {
@@ -55,7 +85,7 @@ func GetSurgeons(w http.ResponseWriter, r *http.Request) {
 	surgeons := []Surgeon{}
 	for rows.Next() {
 		var surgeon Surgeon
-		if err := rows.Scan(&surgeon.Name, &surgeon.Location, &surgeon.Phone, &surgeon.Email, &surgeon.ID); err != nil {
+		if err := rows.Scan(&surgeon.Name, &surgeon.Location, &surgeon.Phone, &surgeon.Email, &surgeon.ID, &surgeon.Photo); err != nil {
 			fmt.Fprintf(os.Stderr, "failed to scan surgeon details: %v\n", err)
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
@@ -72,5 +102,89 @@ func GetSurgeons(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Write(bts)
+	w.Write([]byte{'\n'})
+}
+
+func CreateSurgeon(w http.ResponseWriter, r *http.Request) {
+	tx, ok := r.Context().Value("tx").(*sql.Tx)
+	if !ok {
+		fmt.Fprintln(os.Stderr, "corrupt or missing database transaction")
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	var surgeon Surgeon
+	err := json.NewDecoder(r.Body).Decode(&surgeon)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	surgeon.Sanitize()
+	if surgeon.Name == "" {
+		http.Error(w, "name may not be empty", http.StatusBadRequest)
+		return
+	}
+
+	row := tx.QueryRow("INSERT INTO surgeon(name, phone, email, location) VALUES ($?, $?, $?, $?) RETURNING id", surgeon.Name, surgeon.Phone, surgeon.Email, surgeon.Location)
+	if err = row.Err(); err != nil {
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		fmt.Fprintf(os.Stderr, "failed to insert surgeon: %v\n", err)
+		tx.Rollback()
+		return
+	}
+
+	if err = row.Scan(&surgeon.ID); err != nil {
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		fmt.Fprintf(os.Stderr, "failed to scan surgeon ID after insertion: %v\n", err)
+		tx.Rollback()
+		return
+	}
+
+	w.Header().Set("Location", "/surgeons/"+strconv.FormatUint(surgeon.ID, 10))
+	w.WriteHeader(http.StatusCreated)
+	err = json.NewEncoder(w).Encode(surgeon)
+	if err != nil {
+		// cant return an error response at this point, so we dont roll back the transaction
+		fmt.Fprintf(os.Stderr, "failed to re-encode surgeon after insertion: %v\n", err)
+		return
+	}
+	w.Write([]byte{'\n'})
+}
+
+func UpdateSurgeon(w http.ResponseWriter, r *http.Request) {
+	tx, ok := r.Context().Value("tx").(*sql.Tx)
+	if !ok {
+		fmt.Fprintln(os.Stderr, "corrupt or missing database transaction")
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	var surgeon Surgeon
+	err := json.NewDecoder(r.Body).Decode(&surgeon)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	surgeon.Sanitize()
+	if surgeon.Name == "" {
+		http.Error(w, "name may not be empty", http.StatusBadRequest)
+		return
+	}
+
+	row := tx.QueryRow("UPDATE surgeon SET name = $?, phone = $?, email = $?, location = $?, photo = $? WHERE id = $?", surgeon.Name, surgeon.Phone, surgeon.Email, surgeon.Location, surgeon.Photo, surgeon.ID)
+	if err = row.Err(); err != nil {
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		fmt.Fprintf(os.Stderr, "failed to update surgeon: %v\n", err)
+		tx.Rollback()
+		return
+	}
+
+	if err = json.NewEncoder(w).Encode(surgeon); err != nil {
+		fmt.Fprintf(os.Stderr, "failed to re-encode surgeon after update: %v\n", err)
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		tx.Rollback()
+		return
+	}
+
 	w.Write([]byte{'\n'})
 }
