@@ -8,7 +8,7 @@
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * MERCHANTABILITY or FITNESS FOR a PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
@@ -85,7 +85,7 @@ func GetSurgeons(w http.ResponseWriter, r *http.Request) {
 	surgeons := []Surgeon{}
 	for rows.Next() {
 		var surgeon Surgeon
-		if err := rows.Scan(&surgeon.Name, &surgeon.Location, &surgeon.Phone, &surgeon.Email, &surgeon.ID, &surgeon.Photo); err != nil {
+		if err := rows.Scan(&surgeon.Name, &surgeon.Location, &surgeon.Phone, &surgeon.Email, &surgeon.ID); err != nil {
 			fmt.Fprintf(os.Stderr, "failed to scan surgeon details: %v\n", err)
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
@@ -125,7 +125,7 @@ func CreateSurgeon(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	row := tx.QueryRow("INSERT INTO surgeon(name, phone, email, location) VALUES ($?, $?, $?, $?) RETURNING id", surgeon.Name, surgeon.Phone, surgeon.Email, surgeon.Location)
+	row := tx.QueryRowContext(r.Context(), `INSERT INTO surgeon("name", phone, email, "location") VALUES ($1, $2, $3, $4) RETURNING id`, surgeon.Name, surgeon.Phone, surgeon.Email, surgeon.Location)
 	if err = row.Err(); err != nil {
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		fmt.Fprintf(os.Stderr, "failed to insert surgeon: %v\n", err)
@@ -171,7 +171,7 @@ func UpdateSurgeon(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	row := tx.QueryRow("UPDATE surgeon SET name = $?, phone = $?, email = $?, location = $?, photo = $? WHERE id = $?", surgeon.Name, surgeon.Phone, surgeon.Email, surgeon.Location, surgeon.Photo, surgeon.ID)
+	row := tx.QueryRow(`UPDATE surgeon SET name = $1, phone = $2, email = $3, location = $4, photo = $5 WHERE id = $6`, surgeon.Name, surgeon.Phone, surgeon.Email, surgeon.Location, surgeon.Photo, surgeon.ID)
 	if err = row.Err(); err != nil {
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		fmt.Fprintf(os.Stderr, "failed to update surgeon: %v\n", err)
