@@ -15,11 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import { Component, Input } from "@angular/core";
+import { MatButtonModule } from "@angular/material/button";
+import { MatCardModule } from "@angular/material/card";
 
 import type { Surgeon } from "../model";
 
 @Component({
-	imports: [],
+	imports: [MatCardModule, MatButtonModule],
 	selector: "transsurgeries-surgeon-card",
 	styleUrl: "./surgeon-card.scss",
 	templateUrl: "./surgeon-card.html",

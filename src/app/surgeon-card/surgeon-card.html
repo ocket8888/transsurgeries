@@ -15,15 +15,22 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 -->
 
-<details>
-	<summary>{{ surgeon.name }}</summary>
-	@if (surgeon.location) {
-		<address>{{ surgeon.location }}</address>
-	}
-	@if (surgeon.email) {
-		<a [href]="email">{{ surgeon.email }}</a>
-	}
-	@if (surgeon.phone) {
-		<a [href]="phone">{{ surgeon.phone }}</a>
-	}
-</details>
+<mat-card>
+	<mat-card-header>
+		<mat-card-title>{{ surgeon.name }}</mat-card-title>
+	</mat-card-header>
+	<mat-card-content>
+		@if (surgeon.location) {
+			<address>{{ surgeon.location }}</address>
+		}
+		@if (surgeon.email) {
+			<a [href]="email">{{ surgeon.email }}</a>
+		}
+		@if (surgeon.phone) {
+			<a [href]="phone">{{ surgeon.phone }}</a>
+		}
+	</mat-card-content>
+	<mat-card-footer>
+		<mat-card-actions><button matButton="outlined" type="button">Test</button></mat-card-actions>
+	</mat-card-footer>
+</mat-card>
