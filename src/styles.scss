@@ -1,22 +1,240 @@
+
+/*
+ * Copyright (C) 2026 ocket8888
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
 // Include theming for Angular Material with `mat.theme()`.
 // This Sass mixin will define CSS variables that are used for styling Angular Material
 // components according to the Material 3 design spec.
 // Learn more about theming and how to use it for your application's
 // custom components at https://material.angular.dev/guide/theming
 @use "@angular/material" as mat;
+@use "sass:map";
+
+// Note: Color palettes are generated from primary: #5b9bd5, secondary: #f1a7b9, neutral: #f8f9fa
+$_palettes: (
+	primary: (
+		0: #000000,
+		10: #001d33,
+		20: #003354,
+		25: #003e65,
+		30: #004a77,
+		35: #00568a,
+		40: #136299,
+		50: #387cb4,
+		60: #5596cf,
+		70: #71b0ec,
+		80: #98cbff,
+		90: #cfe5ff,
+		95: #e8f1ff,
+		98: #f7f9ff,
+		99: #fcfcff,
+		100: #ffffff,
+	),
+	secondary: (
+		0: #000000,
+		10: #370b1a,
+		20: #51202f,
+		25: #5f2b3a,
+		30: #6c3645,
+		35: #7a4151,
+		40: #884d5d,
+		50: #a46475,
+		60: #c17d8f,
+		70: #df97a9,
+		80: #fdb2c4,
+		90: #ffd9e0,
+		95: #ffecef,
+		98: #fff8f8,
+		99: #fffbff,
+		100: #ffffff,
+	),
+	tertiary: (
+		0: #000000,
+		10: #330145,
+		20: #4a1b5b,
+		25: #562767,
+		30: #633373,
+		35: #703f80,
+		40: #7d4b8d,
+		50: #9863a8,
+		60: #b37dc3,
+		70: #d097df,
+		80: #edb2fc,
+		90: #fad7ff,
+		95: #ffebff,
+		98: #fff7fb,
+		99: #fffbff,
+		100: #ffffff,
+	),
+	neutral: (
+		0: #000000,
+		10: #191c1d,
+		20: #2e3132,
+		25: #393c3d,
+		30: #454748,
+		35: #505354,
+		40: #5c5f60,
+		50: #757778,
+		60: #8f9192,
+		70: #aaabac,
+		80: #c5c7c8,
+		90: #e1e3e4,
+		95: #f0f1f2,
+		98: #f8f9fa,
+		99: #fbfcfd,
+		100: #ffffff,
+		4: #0c0f10,
+		6: #111415,
+		12: #1d2021,
+		17: #282a2b,
+		22: #323536,
+		24: #373a3b,
+		87: #d9dadb,
+		92: #e7e8e9,
+		94: #edeeef,
+		96: #f3f4f5,
+	),
+	neutral-variant: (
+		0: #000000,
+		10: #161c23,
+		20: #2a3139,
+		25: #353c44,
+		30: #41474f,
+		35: #4c535b,
+		40: #585f67,
+		50: #717880,
+		60: #8b919a,
+		70: #a5acb5,
+		80: #c1c7d1,
+		90: #dde3ed,
+		95: #ebf1fb,
+		98: #f7f9ff,
+		99: #fcfcff,
+		100: #ffffff,
+	),
+	error: (
+		0: #000000,
+		10: #410002,
+		20: #690005,
+		25: #7e0007,
+		30: #93000a,
+		35: #a80710,
+		40: #ba1a1a,
+		50: #de3730,
+		60: #ff5449,
+		70: #ff897d,
+		80: #ffb4ab,
+		90: #ffdad6,
+		95: #ffedea,
+		98: #fff8f7,
+		99: #fffbff,
+		100: #ffffff,
+	),
+);
+
+$_rest: (
+	secondary: map.get($_palettes, secondary),
+	neutral: map.get($_palettes, neutral),
+	neutral-variant: map.get($_palettes, neutral-variant),
+	error: map.get($_palettes, error),
+);
+
+$primary-palette: map.merge(map.get($_palettes, primary), $_rest);
+$tertiary-palette: map.merge(map.get($_palettes, tertiary), $_rest);
+
+@function _high-contrast-value($light, $dark, $theme-type) {
+	@if ($theme-type == light) {
+		@return $light;
+	}
+	@if ($theme-type == dark) {
+		@return $dark;
+	}
+	@if ($theme-type == color-scheme) {
+		@return light-dark(#{$light}, #{$dark});
+	}
+
+	@error 'Unknown theme-type #{$theme-type}. Expected light, dark, or color-scheme';
+}
+
+@mixin high-contrast-overrides($theme-type) {
+	@include mat.theme-overrides(
+		(
+			primary: _high-contrast-value(#002e4d, #e7f1ff, $theme-type),
+			on-primary: _high-contrast-value(#ffffff, #000000, $theme-type),
+			primary-container: _high-contrast-value(#004d7b, #90c8ff, $theme-type),
+			on-primary-container: _high-contrast-value(#ffffff, #000c1a, $theme-type),
+			inverse-primary: _high-contrast-value(#98cbff, #004b79, $theme-type),
+			primary-fixed: _high-contrast-value(#004d7b, #cfe5ff, $theme-type),
+			primary-fixed-dim: _high-contrast-value(#003558, #98cbff, $theme-type),
+			on-primary-fixed: _high-contrast-value(#ffffff, #000000, $theme-type),
+			on-primary-fixed-variant: _high-contrast-value(#ffffff, #001223, $theme-type),
+			secondary: _high-contrast-value(#4c1b2b, #ffebee, $theme-type),
+			on-secondary: _high-contrast-value(#ffffff, #000000, $theme-type),
+			secondary-container: _high-contrast-value(#6f3848, #f9aec0, $theme-type),
+			on-secondary-container: _high-contrast-value(#ffffff, #21000a, $theme-type),
+			secondary-fixed: _high-contrast-value(#6f3848, #ffd9e0, $theme-type),
+			secondary-fixed-dim: _high-contrast-value(#542231, #fdb2c4, $theme-type),
+			on-secondary-fixed: _high-contrast-value(#ffffff, #000000, $theme-type),
+			on-secondary-fixed-variant: _high-contrast-value(#ffffff, #2a0210, $theme-type),
+			tertiary: _high-contrast-value(#451656, #ffeaff, $theme-type),
+			on-tertiary: _high-contrast-value(#ffffff, #000000, $theme-type),
+			tertiary-container: _high-contrast-value(#663576, #e8aef8, $theme-type),
+			on-tertiary-container: _high-contrast-value(#ffffff, #190024, $theme-type),
+			tertiary-fixed: _high-contrast-value(#663576, #fad7ff, $theme-type),
+			tertiary-fixed-dim: _high-contrast-value(#4d1d5e, #edb2fc, $theme-type),
+			on-tertiary-fixed: _high-contrast-value(#ffffff, #000000, $theme-type),
+			on-tertiary-fixed-variant: _high-contrast-value(#ffffff, #220030, $theme-type),
+			background: _high-contrast-value(#f8f9fa, #111415, $theme-type),
+			on-background: _high-contrast-value(#191c1d, #e1e3e4, $theme-type),
+			surface: _high-contrast-value(#f8f9fa, #111415, $theme-type),
+			surface-dim: _high-contrast-value(#b7b9ba, #111415, $theme-type),
+			surface-bright: _high-contrast-value(#f8f9fa, #4e5051, $theme-type),
+			surface-container-low: _high-contrast-value(#f0f1f2, #1d2021, $theme-type),
+			surface-container-lowest: _high-contrast-value(#ffffff, #000000, $theme-type),
+			surface-container: _high-contrast-value(#e1e3e4, #2e3132, $theme-type),
+			surface-container-high: _high-contrast-value(#d3d4d5, #393c3d, $theme-type),
+			surface-container-highest: _high-contrast-value(#c5c7c8, #454748, $theme-type),
+			on-surface: _high-contrast-value(#000000, #ffffff, $theme-type),
+			shadow: _high-contrast-value(#000000, #000000, $theme-type),
+			scrim: _high-contrast-value(#000000, #000000, $theme-type),
+			surface-tint: _high-contrast-value(#136299, #98cbff, $theme-type),
+			inverse-surface: _high-contrast-value(#2e3132, #e1e3e4, $theme-type),
+			inverse-on-surface: _high-contrast-value(#ffffff, #000000, $theme-type),
+			outline: _high-contrast-value(#262d34, #eaf0fb, $theme-type),
+			outline-variant: _high-contrast-value(#434a52, #bdc3cd, $theme-type),
+			error: _high-contrast-value(#600004, #ffece9, $theme-type),
+			on-error: _high-contrast-value(#ffffff, #000000, $theme-type),
+			error-container: _high-contrast-value(#98000a, #ffaea4, $theme-type),
+			on-error-container: _high-contrast-value(#ffffff, #220001, $theme-type),
+			surface-variant: _high-contrast-value(#dde3ed, #41474f, $theme-type),
+			on-surface-variant: _high-contrast-value(#000000, #ffffff, $theme-type),
+		)
+	);
+}
 
 html {
 	height: 100%;
-	@include mat.theme(
-		(
-			color: (
-				primary: mat.$rose-palette,
-				tertiary: mat.$red-palette,
-			),
-			typography: Roboto,
-			density: 0,
-		)
-	);
+	@include mat.theme((
+		color: (
+			primary: $primary-palette,
+			tertiary: $tertiary-palette,
+		),
+		typography: Roboto,
+		density: 0,
+	));
 }
 
 body {
@@ -36,20 +254,5 @@ body {
 	margin: 0;
 	height: 100%;
 }
-/*
- * Copyright (C) 2026 ocket8888
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- */
+
 /* You can add global styles to this file, and also import other style files */
