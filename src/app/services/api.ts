@@ -21,16 +21,52 @@ import { environment } from "@environment";
 import type { Surgeon } from "@model";
 import { firstValueFrom } from "rxjs";
 
+/**
+ * Controls access to the transsurgeries server.
+ */
 @Service()
 export class APIService {
 	private readonly http = inject(HttpClient);
 	private readonly apiBase = environment.apiURL.replace(/\/+$/, "");
 
+	/**
+	 * Sends a `GET` request to the server.
+	 *
+	 * @param url The URL (relative to the environment-configured API URL) to be
+	 * requested.
+	 * @returns The server's response.
+	 */
 	public async get<T>(url: string): Promise<T> {
 		return firstValueFrom(this.http.get<T>(`${this.apiBase}/${url.replace(/^\/+/, "")}`));
 	}
 
+	/**
+	 * Sends a `POST` request to the server.
+	 *
+	 * @param url The URL (relative to the environment-configured API URL) to be requested.
+	 * @param body The request body to send.
+	 * @returns The server's response.
+	 */
+	public async post<T>(url: string, body: unknown): Promise<T> {
+		return firstValueFrom(this.http.post<T>(`${this.apiBase}/${url.replace(/^\/+/, "")}`, body));
+	}
+
+	/**
+	 * Gets surgeons from the server.
+	 *
+	 * @returns All surgeons stored in the server.
+	 */
 	public async getSurgeons(): Promise<Array<Surgeon>> {
 		return this.get("surgeons");
+	}
+
+	/**
+	 * Creates a new surgeon.
+	 *
+	 * @param s The server to be created.
+	 * @returns The created surgeon - including the server-generated ID.
+	 */
+	public async createSurgeon(s: Omit<Surgeon, "id">): Promise<Surgeon> {
+		return this.post("surgeons", s);
 	}
 }
