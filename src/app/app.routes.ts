@@ -15,9 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import { Routes } from "@angular/router";
+import { AddSurgeonComponent } from "./add-surgeon-component/add-surgeon-component";
 import { SugreonListComponent } from "./sugreon-list-component/sugreon-list-component";
 
 export const routes: Routes = [
+	{
+		component: AddSurgeonComponent,
+		path: "new-surgeon",
+	},
 	{
 		component: SugreonListComponent,
 		path: "",

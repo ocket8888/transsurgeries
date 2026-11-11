@@ -1,0 +1,70 @@
+<!--
+Copyright (C) 2026 ocket8888
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<mat-card>
+	<mat-card-header>
+		<mat-card-title><h1>Add a New Surgeon</h1></mat-card-title>
+	</mat-card-header>
+	<form #surgeonForm id="surgeon-form" (ngSubmit)="submit()" (submit)="submit()">
+		<mat-card-content>
+			<mat-form-field>
+				<mat-label>Full Name</mat-label>
+				<input matInput type="text" required name="name" placeholder="Dr. John Doe" [(ngModel)]="name" />
+				<mat-hint>Include titles and suffixes</mat-hint>
+				<mat-error>Required</mat-error>
+			</mat-form-field>
+			<mat-form-field>
+				<mat-label>Phone Number</mat-label>
+				<input
+					matInput
+					type="tel"
+					name="phone"
+					placeholder="1-800-867-5309"
+					pattern="\+?\d+(-\d+|-\(\d+\))*\d+"
+					[(ngModel)]="phone"
+				/>
+				<mat-error>Invalid Phone Number</mat-error>
+			</mat-form-field>
+			<mat-form-field>
+				<mat-label>Email</mat-label>
+				<input matInput type="email" name="email" placeholder="em@i.l" pattern=".+@.+\..+" [(ngModel)]="email" />
+				<mat-error>Invalid Email</mat-error>
+			</mat-form-field>
+			<mat-form-field>
+				<mat-label>Location</mat-label>
+				<input matInput type="text" />
+				<mat-hint>Ideally enough to put into a GPS, but be as specific as possible.</mat-hint>
+			</mat-form-field>
+			<mat-form-field>
+				<mat-label>Photo</mat-label>
+				<transsurgeries-file-input
+					matInput
+					name="photo"
+					[required]="true"
+					[allowedFileTypes]="['image/*']"
+					[(ngModel)]="photo"
+				></transsurgeries-file-input>
+				<!-- <input matInput type="file" accept=".jpg,.png,.jpeg,.webp,.gif" /> -->
+				<mat-hint>This should be a photo of the <em>doctor</em> - photos of surgical results can be added afterwards.</mat-hint>
+			</mat-form-field>
+		</mat-card-content>
+		<mat-card-footer>
+			<mat-card-actions>
+				<button matButton="filled">Submit</button>
+			</mat-card-actions>
+		</mat-card-footer>
+	</form>
+</mat-card>
