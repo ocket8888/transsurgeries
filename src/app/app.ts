@@ -14,33 +14,14 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-import { Component, inject, type OnInit, signal } from "@angular/core";
+import { Component } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
 
-import type { Surgeon } from "@model";
-import { APIService } from "@services";
-
-import { SurgeonCardComponent } from "./surgeon-card/surgeon-card";
-
 @Component({
-	imports: [RouterOutlet, SurgeonCardComponent],
+	imports: [RouterOutlet],
 	selector: "transsurgeries-root",
 	styleUrl: "./app.scss",
 	templateUrl: "./app.html",
 })
-export class RootAppComponent implements OnInit {
-	public surgeons = signal(new Array<Surgeon>());
-
-	private readonly api = inject(APIService);
-
-	public ngOnInit(): void {
-		this.api
-			.getSurgeons()
-			.then(ss => {
-				this.surgeons.set(ss);
-			})
-			.catch(e => {
-				console.error("failed fetching surgeons:", e);
-			});
-	}
+export class RootAppComponent {
 }

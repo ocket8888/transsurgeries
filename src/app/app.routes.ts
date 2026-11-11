@@ -15,5 +15,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import { Routes } from "@angular/router";
+import { SugreonListComponent } from "./sugreon-list-component/sugreon-list-component";
 
-export const routes: Routes = [];
+export const routes: Routes = [
+	{
+		component: SugreonListComponent,
+		path: "",
+	},
+];
