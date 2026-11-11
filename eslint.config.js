@@ -6,6 +6,7 @@ import angular from "angular-eslint";
 import prettierConfig from "eslint-config-prettier";
 import prettierPlugin from "eslint-plugin-prettier";
 import headers from "eslint-plugin-headers";
+import headerRule from "angular-template-header";
 
 const header = `Copyright (C) 2026 ocket8888
 
@@ -338,7 +339,7 @@ export default defineConfig([
 		plugins: {
 			"@angular-eslint/template": angular.templatePlugin,
 			"prettier": prettierPlugin,
-			headers,
+			"headers": headerRule,
 		},
 		languageOptions: {
 			parser: angular.templateParser,
@@ -378,13 +379,7 @@ export default defineConfig([
 			"@angular-eslint/template/table-scope": "error",
 			"@angular-eslint/template/use-track-by-function": "warn",
 			"@angular-eslint/template/valid-aria": "error",
-			"headers/header-format": [
-				"error",
-				{
-					source: "string",
-					content: header,
-				},
-			],
+			"headers/require-html-header": ["error", { header: `<!--\n${header}\n-->` }],
 			"prettier/prettier": ["error", { parser: "angular" }],
 		},
 	},
