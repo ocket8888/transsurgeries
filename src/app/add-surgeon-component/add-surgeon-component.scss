@@ -14,3 +14,32 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+mat-card {
+	margin: auto;
+	margin-top: 15vh;
+	max-width: 500px;
+}
+
+@media (max-height: 750px) {
+	mat-card {
+		margin-top: 5px;
+	}
+}
+
+@media (max-height: 500px) {
+	mat-card {
+		margin-top: 0;
+	}
+}
+
+mat-card-content {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	column-gap: 0.45rem;
+	row-gap: 0.45rem;
+	align-items: start;
+}
+
+.photo-field {
+	grid-column: 1 / span 2;
+}

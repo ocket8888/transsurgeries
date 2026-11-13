@@ -20,13 +20,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 	</mat-card-header>
 	<form #surgeonForm id="surgeon-form" (ngSubmit)="submit()" (submit)="submit()">
 		<mat-card-content>
-			<mat-form-field>
+			<mat-form-field subscriptSizing="dynamic">
 				<mat-label>Full Name</mat-label>
 				<input matInput type="text" required name="name" placeholder="Dr. John Doe" [(ngModel)]="name" />
 				<mat-hint>Include titles and suffixes</mat-hint>
 				<mat-error>Required</mat-error>
 			</mat-form-field>
-			<mat-form-field>
+			<mat-form-field subscriptSizing="dynamic">
 				<mat-label>Phone Number</mat-label>
 				<input
 					matInput
@@ -38,17 +38,17 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 				/>
 				<mat-error>Invalid Phone Number</mat-error>
 			</mat-form-field>
-			<mat-form-field>
+			<mat-form-field subscriptSizing="dynamic">
 				<mat-label>Email</mat-label>
 				<input matInput type="email" name="email" placeholder="em@i.l" pattern=".+@.+\..+" [(ngModel)]="email" />
 				<mat-error>Invalid Email</mat-error>
 			</mat-form-field>
-			<mat-form-field>
+			<mat-form-field subscriptSizing="dynamic">
 				<mat-label>Location</mat-label>
 				<input matInput type="text" />
 				<mat-hint>Ideally enough to put into a GPS, but be as specific as possible.</mat-hint>
 			</mat-form-field>
-			<mat-form-field>
+			<mat-form-field subscriptSizing="dynamic" class="photo-field">
 				<mat-label>Photo</mat-label>
 				<transsurgeries-file-input
 					matInput
