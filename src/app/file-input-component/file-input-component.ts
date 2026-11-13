@@ -71,7 +71,11 @@ export class FileInputComponent implements FormValueControl<File | null>, Contro
 
 	/** Tracks whether a mat-label may occupy the control space. */
 	public get shouldLabelFloat(): boolean {
-		return !this.empty || this.focused();
+		return true;
+		// this would be more accurate but the UI for an empty file input still
+		// takes up space. So maybe uncomment this if you ever change that
+		// styling
+		// return !this.empty || this.focused();
 	}
 
 	// file inputs are never autofilled for security reasons

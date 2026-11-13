@@ -23,5 +23,4 @@ import { RouterOutlet } from "@angular/router";
 	styleUrl: "./app.scss",
 	templateUrl: "./app.html",
 })
-export class RootAppComponent {
-}
+export class RootAppComponent {}
