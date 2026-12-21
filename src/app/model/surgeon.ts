@@ -15,6 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 export interface Surgeon {
+	id: number;
 	name: string;
 	location: string | null;
 	phone: string | null;
