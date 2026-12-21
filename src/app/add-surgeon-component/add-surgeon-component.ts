@@ -48,9 +48,6 @@ export class AddSurgeonComponent {
 			photo: null,
 		};
 		console.log(this);
-		if (1 === 1) {
-			return;
-		}
 		try {
 			const created = await this.api.createSurgeon(s);
 			console.log("created new surgeon:", created);
