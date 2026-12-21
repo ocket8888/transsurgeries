@@ -27,10 +27,12 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	_ "github.com/lib/pq"
-	"github.com/ocket8888/transsurgeries/api"
-	"github.com/ocket8888/transsurgeries/api/middlewares"
 	"github.com/pressly/goose/v3"
 	"github.com/spf13/pflag"
+
+	"github.com/ocket8888/transsurgeries/api"
+	"github.com/ocket8888/transsurgeries/api/config"
+	"github.com/ocket8888/transsurgeries/api/middlewares"
 )
 
 func main() {
@@ -41,11 +43,14 @@ func main() {
 	dbSSLMode := pflag.Bool("dbsslmode", false, "Set whether or not to communicate with the postgresql server via SSL")
 	port := pflag.String("port", "8080", "The port to listen on")
 	requestTimeout := pflag.Int64("request-timeout", 60_000, "Sets the timeout for handling API requests, in milliseconds")
+	assetsDir := pflag.String("assets-dir", "./assets/", "The path under which assets will be stored (e.g. doctor photos)")
 	pflag.Parse()
 
 	if *requestTimeout < 0 {
 		log.Fatal("request timeout must be greater than 0")
 	}
+
+	cfg := config.Config{AssetsDir: *assetsDir}
 
 	// Database connection string
 	dbString := os.Getenv("DATABASE_URL")
@@ -82,6 +87,7 @@ func main() {
 	r.Use(middleware.Recoverer)
 	r.Use(middlewares.AddTimeout(time.Second * time.Duration(*requestTimeout)))
 	r.Use(middlewares.AddTransaction(db))
+	r.Use(middlewares.AddConfig(cfg))
 
 	// Health check endpoint
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
