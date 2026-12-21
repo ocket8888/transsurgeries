@@ -69,4 +69,15 @@ export class APIService {
 	public async createSurgeon(s: Omit<Surgeon, "id">): Promise<Surgeon> {
 		return this.post("surgeons", s);
 	}
+
+	/**
+	 * Updates a surgeon's photo.
+	 *
+	 * @param s The surgeon to be updated, or simply its ID.
+	 * @param f The file to be used as the surgeon's new photo.
+	 */
+	public async updateSurgeonPhoto(s: Surgeon | number, f: File): Promise<void> {
+		const id = typeof s === "number" ? s : s.id;
+		return this.post(`surgeons/${id}/photo`, f);
+	}
 }
