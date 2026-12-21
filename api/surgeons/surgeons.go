@@ -72,7 +72,7 @@ func GetSurgeons(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows, err := tx.Query("SELECT name, location, phone, email, id FROM surgeon")
+	rows, err := tx.Query("SELECT name, location, phone, email, id, photo FROM surgeon")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to query surgeons: %v\n", err)
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
@@ -90,7 +90,7 @@ func GetSurgeons(w http.ResponseWriter, r *http.Request) {
 	surgeons := []Surgeon{}
 	for rows.Next() {
 		var surgeon Surgeon
-		if err := rows.Scan(&surgeon.Name, &surgeon.Location, &surgeon.Phone, &surgeon.Email, &surgeon.ID); err != nil {
+		if err := rows.Scan(&surgeon.Name, &surgeon.Location, &surgeon.Phone, &surgeon.Email, &surgeon.ID, &surgeon.Photo); err != nil {
 			fmt.Fprintf(os.Stderr, "failed to scan surgeon details: %v\n", err)
 			http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			return
