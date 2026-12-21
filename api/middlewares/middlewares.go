@@ -23,6 +23,8 @@ import (
 	"net/http"
 	"os"
 	"time"
+
+	"github.com/ocket8888/transsurgeries/api/config"
 )
 
 // AddTimeout returns a middleware that adds the given timeout to the request
@@ -51,6 +53,14 @@ func AddTransaction(db *sql.DB) func(http.Handler) http.Handler {
 			defer tx.Commit()
 
 			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), "tx", tx)))
+		})
+	}
+}
+
+func AddConfig(cfg config.Config) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), "cfg", &cfg)))
 		})
 	}
 }
