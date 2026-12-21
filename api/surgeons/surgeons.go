@@ -21,11 +21,16 @@ package surgeons
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"strconv"
 	"strings"
+
+	"github.com/ocket8888/transsurgeries/api/config"
+	"github.com/ocket8888/transsurgeries/api/util"
 )
 
 type Surgeon struct {
@@ -103,6 +108,66 @@ func GetSurgeons(w http.ResponseWriter, r *http.Request) {
 
 	w.Write(bts)
 	w.Write([]byte{'\n'})
+}
+
+// ModifySurgeonPhoto processes a request to change or set the photo associated
+// with a particular surgeon.
+func ModifySurgeonPhoto(w http.ResponseWriter, r *http.Request) {
+	tx, ok := r.Context().Value("tx").(*sql.Tx)
+	if !ok {
+		fmt.Fprintln(os.Stderr, "corrupt or missing database transaction")
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+	cfg, ok := r.Context().Value("cfg").(*config.Config)
+	if !ok {
+		fmt.Fprintln(os.Stderr, "corrupt or missing server configuration")
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
+
+	surgeonID, err := util.GetRouteParameterUint(r, "ID")
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		w.Write([]byte(err.Error()))
+		w.Write([]byte{'\n'})
+		return
+	}
+
+	var exists bool
+	err = tx.QueryRowContext(r.Context(), "SELECT EXISTS(SELECT * FROM surgeon WHERE id = $1)", surgeonID).Scan(&exists)
+	if !exists || errors.Is(err, sql.ErrNoRows) {
+		w.WriteHeader(http.StatusNotFound)
+		fmt.Fprintf(w, "no such surgeon: #%d\n", surgeonID)
+		return
+	}
+	if err != nil {
+		panic(fmt.Errorf("failed to query for surgeon: %w", err))
+	}
+
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		panic(fmt.Errorf("failed to read request body: %w", err))
+	}
+
+	mime := r.Header.Get("Content-Type")
+	if mime == "" {
+		w.WriteHeader(http.StatusUnsupportedMediaType)
+		w.Write([]byte("no/unsupported Content-Type provided\n"))
+	}
+
+	photoPath := cfg.SurgeonDir(surgeonID) + string(os.PathSeparator) + "photo"
+	err = util.WriteImage(photoPath, body, mime)
+	if err != nil {
+		panic(fmt.Errorf("failed to write surgeon photo file: %w", err))
+	}
+
+	if _, err = tx.Exec("UPDATE surgeon SET photo = $1 WHERE id = $2", photoPath, surgeonID); err != nil {
+		tx.Rollback()
+		panic(fmt.Errorf("failed to update surgeon record to reflect photo location"))
+	}
+
+	w.WriteHeader(http.StatusOK)
 }
 
 func CreateSurgeon(w http.ResponseWriter, r *http.Request) {
