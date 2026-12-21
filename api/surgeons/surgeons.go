@@ -177,6 +177,12 @@ func CreateSurgeon(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return
 	}
+	cfg, ok := r.Context().Value("cfg").(*config.Config)
+	if !ok {
+		fmt.Fprintln(os.Stderr, "corrupt or missing server configuration")
+		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+		return
+	}
 
 	var surgeon Surgeon
 	err := json.NewDecoder(r.Body).Decode(&surgeon)
@@ -203,6 +209,11 @@ func CreateSurgeon(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(os.Stderr, "failed to scan surgeon ID after insertion: %v\n", err)
 		tx.Rollback()
 		return
+	}
+
+	if err = os.Mkdir(cfg.SurgeonDir(surgeon.ID), 0660); err != nil {
+		tx.Rollback()
+		panic(fmt.Errorf("failed to create surgeon directory: %w", err))
 	}
 
 	w.Header().Set("Location", "/surgeons/"+strconv.FormatUint(surgeon.ID, 10))
