@@ -81,6 +81,5 @@ func WriteImage(dest string, data []byte, mimeType string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Println(dest + ext)
 	return os.WriteFile(dest+ext, data, 0660)
 }

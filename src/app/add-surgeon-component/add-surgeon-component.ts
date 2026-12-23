@@ -47,15 +47,12 @@ export class AddSurgeonComponent {
 			phone: this.phone().trim() ? this.phone().trim() : null,
 			photo: null,
 		};
-		console.log(this);
 		try {
 			const created = await this.api.createSurgeon(s);
-			console.log("created new surgeon:", created);
 			const photo = this.photo();
 			if (photo !== null) {
 				await this.api.updateSurgeonPhoto(created, photo);
 			}
-			console.log("updated surgeon photo");
 		} catch (e) {
 			console.error("failed to create surgeon:", e);
 		}
