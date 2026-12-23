@@ -45,10 +45,11 @@ export class APIService {
 	 *
 	 * @param url The URL (relative to the environment-configured API URL) to be requested.
 	 * @param body The request body to send.
+	 * @param headers Any and all headers to send with the HTTP request.
 	 * @returns The server's response.
 	 */
-	public async post<T>(url: string, body: unknown): Promise<T> {
-		return firstValueFrom(this.http.post<T>(`${this.apiBase}/${url.replace(/^\/+/, "")}`, body));
+	public async post<T>(url: string, body: unknown, headers: Record<string, string> | undefined = undefined): Promise<T> {
+		return firstValueFrom(this.http.post<T>(`${this.apiBase}/${url.replace(/^\/+/, "")}`, body, { headers }));
 	}
 
 	/**
@@ -78,6 +79,9 @@ export class APIService {
 	 */
 	public async updateSurgeonPhoto(s: Surgeon | number, f: File): Promise<void> {
 		const id = typeof s === "number" ? s : s.id;
-		return this.post(`surgeons/${id}/photo`, f);
+		// This is set by some RFC that im not going to bother looking up so
+		// that i can give it by number to some goddamn robot.
+		// eslint-disable-next-line @typescript-eslint/naming-convention
+		return this.post(`surgeons/${id}/photo`, await f.arrayBuffer(), { "Content-Type": f.type });
 	}
 }
