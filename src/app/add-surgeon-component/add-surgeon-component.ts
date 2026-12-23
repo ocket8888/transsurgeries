@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-import { Component, inject } from "@angular/core";
+import { Component, inject, type Signal, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { MatCardModule } from "@angular/material/card";
 import { MatButtonModule } from "@angular/material/button";
@@ -33,26 +33,27 @@ import { FileInputComponent } from "../file-input-component/file-input-component
 export class AddSurgeonComponent {
 	private readonly api = inject(APIService);
 
-	public name = "";
-	public location = "";
-	public phone = "";
-	public email = "";
-	public photo: File | null = null;
+	public name = signal("");
+	public location = signal("");
+	public phone = signal("");
+	public email = signal("");
+	public photo: Signal<File | null> = signal(null);
 
 	public async submit(): Promise<void> {
 		const s = {
-			email: this.email.trim() ? this.email.trim() : null,
-			location: this.location.trim() ? this.location.trim() : null,
-			name: this.name.trim(),
-			phone: this.phone.trim() ? this.phone.trim() : null,
+			email: this.email().trim() ? this.email().trim() : null,
+			location: this.location().trim() ? this.location().trim() : null,
+			name: this.name().trim(),
+			phone: this.phone().trim() ? this.phone().trim() : null,
 			photo: null,
 		};
 		console.log(this);
 		try {
 			const created = await this.api.createSurgeon(s);
 			console.log("created new surgeon:", created);
-			if (this.photo !== null) {
-				await this.api.updateSurgeonPhoto(created, this.photo);
+			const photo = this.photo();
+			if (photo !== null) {
+				await this.api.updateSurgeonPhoto(created, photo);
 			}
 			console.log("updated surgeon photo");
 		} catch (e) {
