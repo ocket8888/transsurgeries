@@ -211,7 +211,7 @@ func CreateSurgeon(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = os.Mkdir(cfg.SurgeonDir(surgeon.ID), 0660); err != nil {
+	if err = os.Mkdir(cfg.SurgeonDir(surgeon.ID), 0770); err != nil {
 		tx.Rollback()
 		panic(fmt.Errorf("failed to create surgeon directory: %w", err))
 	}
